@@ -1,7 +1,7 @@
 {
   "name": "caf-website",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "homepage": "https://jy-jeon65.github.io/caf-website/",
   "scripts": {
@@ -20,5 +20,22 @@
     "gh-pages": "^6.3.0",
     "typescript": "~5.7.2",
     "vite": "^6.2.0"
-  }
+  },
+  "description": "CaF AI Agent Platform Site",
+  "main": "index.js",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JY-JEON65/caf-website.git"
+  },
+  "author": "JunYoung-JEON",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/JY-JEON65/caf-website/issues"
+  },
+  "keywords": [
+    "CaF",
+    "AI",
+    "Agent",
+    "Platform"
+  ]
 }
