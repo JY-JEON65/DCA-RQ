@@ -32,16 +32,24 @@ const Header: React.FC<HeaderProps> = ({ activePage, onNavigate }) => {
             <span className="text-2xl font-bold text-green-600">CaF</span>
             <span className="text-2xl font-light text-slate-700 ml-2">AI Agent Platform</span>
           </div>
-          <nav className="hidden md:flex items-center space-x-3 lg:space-x-5">
-            {MENU_ITEMS.map((item) => (
+          {/* 변경: md:flex 이상에서 텍스트 사이즈를 text-xs에서 더 줄이고, 간격도 더 줄임 */}
+          <nav className="hidden md:flex items-center space-x-1 lg:space-x-2"> {/* 간격 더 줄임 */}
+            {MENU_ITEMS.map((item, index) => (
               <button
                 key={item}
                 onClick={() => handleNavigateAndCloseMenu(item)}
-                className={`text-sm font-medium transition-colors duration-200 ease-in-out px-3 py-2 rounded-md ${
-                  activePage === item
-                    ? 'text-red-600 bg-red-50'
-                    : 'text-slate-600 hover:text-red-600 hover:bg-red-50'
-                }`}
+                // 변경: 글자 크기를 더 줄이고, 배경색을 번갈아 적용
+                className={`
+                  font-medium transition-colors duration-200 ease-in-out
+                  px-2 py-1 rounded-md
+                  ${activePage === item
+                    ? 'text-red-600 bg-red-50' // 활성 페이지는 동일
+                    : index % 2 === 0 // 짝수 인덱스
+                      ? 'text-slate-700 bg-gray-100 hover:text-red-600 hover:bg-red-100'
+                      : 'text-slate-700 bg-white hover:text-red-600 hover:bg-gray-50' // 홀수 인덱스 (기본 흰색 유지 또는 미묘한 차이)
+                  }
+                  ${window.innerWidth < 1280 ? 'text-[0.65rem]' : 'text-xs'} {/* 화면 너비에 따라 글자 크기 동적 조절 */}
+                `}
               >
                 {item}
               </button>
