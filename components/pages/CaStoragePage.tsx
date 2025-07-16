@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { CheckIcon } from '../ui/Icon';
 
@@ -24,7 +23,8 @@ const CaStoragePage: React.FC = () => {
           <p className="mt-2 text-3xl leading-8 font-extrabold tracking-tight text-gray-900 sm:text-4xl">
             CA (Controlled Atmosphere) 저장 기술
           </p>
-          <p className="mt-4 text-xl text-gray-500 lg:mx-auto whitespace-nowrap">
+          {/* whitespace-nowrap 제거 */}
+          <p className="mt-4 text-xl text-gray-500 lg:mx-auto">
             DCA 저장은 과일과 채소의 숙성을 막아 맛과 품질을 자연 그대로 보존하는 과학적인 방법입니다.
           </p>
 
@@ -48,7 +48,7 @@ const CaStoragePage: React.FC = () => {
         </div>
 
         <div className="mt-12 text-center">
-            <img src="/image41.jpg" alt="Fresh vegetables" className="rounded-lg shadow-lg mx-auto" />
+            <img src="image41.jpg" alt="Fresh vegetables" className="rounded-lg shadow-lg mx-auto" />
         </div>
       </div>
     </div>

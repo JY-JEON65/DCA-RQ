@@ -9,7 +9,7 @@ const HomePage: React.FC = () => {
         <div className="absolute inset-0">
           <img
           className="w-full h-full object-cover"
-          src="/image1.jpg" // public 폴더 내의 이미지 파일
+          src="image1.jpg" // public 폴더 내의 이미지 파일
           alt="Fresh apples in storage"
           />
           <div className="absolute inset-0 bg-slate-800 bg-opacity-50 mix-blend-multiply" aria-hidden="true"></div>
@@ -66,7 +66,7 @@ const HomePage: React.FC = () => {
                         </svg>
                       </span>
                     </div>
-                    <h3 className="mt-8 text-lg font-medium text-gray-900 tracking-tight">배추 8개월 보관</h3>
+                    <h3 className="mt-8 text-lg font-medium text-gray-900 tracking-tight">배추 6개월 보관</h3>
                     <p className="mt-5 text-base text-gray-500">
                       김장철이 아니더라도 신선한 배추를 공급할 수 있도록, 최대 6개월간 품질 저하 없이 배추를 보관하는 기술을 보유하고 있습니다.
                     </p>
