@@ -23,7 +23,7 @@ const ProductsPage: React.FC = () => {
           </p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-8">
-          <Card title="CO2 SCRUBBERS" imageUrl="/image11.jpg">
+          <Card title="CO2 SCRUBBERS" imageUrl="image11.jpg">
             <ul className="space-y-3">
               <ProductListItem>검증된 스마트하고 견고한 디자인</ProductListItem>
               <ProductListItem>O2/CO2 분석기 내장</ProductListItem>
@@ -31,7 +31,7 @@ const ProductsPage: React.FC = () => {
               <ProductListItem>에틸렌 및 휘발성 물질 제거 기능</ProductListItem>
             </ul>
           </Card>
-          <Card title="N2-PSA GENERATORS" imageUrl="/image12.jpg">
+          <Card title="N2-PSA GENERATORS" imageUrl="image12.jpg">
             <ul className="space-y-3">
               <ProductListItem>에너지 효율성 극대화 (최대 30% 절약)</ProductListItem>
               <ProductListItem>낮은 유지 보수 비용</ProductListItem>
@@ -39,7 +39,7 @@ const ProductsPage: React.FC = () => {
               <ProductListItem>저압 블로워 및 진공 사용으로 안전성 확보</ProductListItem>
             </ul>
           </Card>
-          <Card title="ETHYLENE REMOVAL (CEC)" imageUrl="/image13.jpg">
+          <Card title="ETHYLENE REMOVAL (CEC)" imageUrl="image13.jpg">
             <p className="mb-4">촉매 에틸렌 변환기(CEC)는 과일 숙성 및 곰팡이 성장을 억제하여 보관 품질을 극대화합니다.</p>
              <ul className="space-y-3">
               <ProductListItem>250°C 가열을 통한 효율적인 에틸렌 전환</ProductListItem>
@@ -47,7 +47,7 @@ const ProductsPage: React.FC = () => {
               <ProductListItem>필터 소재 교체 불필요</ProductListItem>
             </ul>
           </Card>
-          <Card title="CA STORAGE ACCESSORIES" imageUrl="/image14.jpg">
+          <Card title="CA STORAGE ACCESSORIES" imageUrl="image14.jpg">
             <p className="mb-4">완벽한 CA 환경 구축을 위한 필수 부속품들을 제공합니다.</p>
              <ul className="space-y-3 text-sm">
                 <ProductListItem>Combi/Hand meters, Flexible air buffers (‘lungs’)</ProductListItem>
