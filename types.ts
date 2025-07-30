@@ -4,11 +4,11 @@ export const MENU_ITEMS = [
   'Products',
   'Design & Construct',
   'Projects',
-  'CA storage',
+  'DCA Storage',
   'Research & Development',
-  'Storage systems',
-  'ABOUT US', // 새 메뉴 추가
-  'MEDIA', // 새 메뉴 추가
+  'Storage Systems',
+  'About Us', // 새 메뉴 추가
+  'Media', // 새 메뉴 추가
 ] as const;
 
 export type Page = typeof MENU_ITEMS[number];

@@ -36,9 +36,9 @@ const App: React.FC = () => {
         return <ResearchPage />;
       case 'Storage systems':
         return <StorageSystemsPage />;
-      case 'ABOUT US': // 새 페이지 렌더링
+      case 'About Us': // 새 페이지 렌더링
         return <AboutUsPage />;
-      case 'MEDIA': // 새 페이지 렌더링
+      case 'Media': // 새 페이지 렌더링
         return <MediaPage />;
       default:
         return <HomePage />;
