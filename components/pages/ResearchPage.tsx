@@ -15,7 +15,7 @@ const ResearchPage: React.FC = () => {
 
         <div className="mt-12 bg-white rounded-xl shadow-2xl overflow-hidden">
           <div className="relative">
-             <img className="h-56 w-full object-cover" src="image51.jpg" alt="Laboratory research"/>
+             <img className="h-56 w-full object-cover" src="/caf-website/image51.jpg" alt="Laboratory research"/>
           </div>
           <div className="p-8">
             <h3 className="text-xl font-bold text-red-600">우리의 사명</h3>
@@ -35,10 +35,10 @@ const ResearchPage: React.FC = () => {
           </p>
           {/* 이미지 섹션 수정: Grid 레이아웃으로 변경 */}
           <div className="mt-6 grid grid-cols-2 md:grid-cols-4 gap-4 items-center justify-items-center">
-            <img src="image52.png" alt="농촌진흥청 국립농업과학원" className="max-h-20 w-auto object-contain" />
-            <img src="image53.jpg" alt="농촌진흥청 국립원예특작과학원" className="max-h-20 w-auto object-contain" />
-            <img src="image54.jpg" alt="Van Amerongen CA techniek" className="max-h-20 w-auto object-contain" />
-            <img src="image55.jpg" alt="CaF Cold&Fresh" className="max-h-20 w-auto object-contain" />
+            <img src="/caf-website/image52.png" alt="농촌진흥청 국립농업과학원" className="max-h-20 w-auto object-contain" />
+            <img src="/caf-website/image53.jpg" alt="농촌진흥청 국립원예특작과학원" className="max-h-20 w-auto object-contain" />
+            <img src="/caf-website/image54.jpg" alt="Van Amerongen CA techniek" className="max-h-20 w-auto object-contain" />
+            <img src="/caf-website/image55.jpg" alt="CaF Cold&Fresh" className="max-h-20 w-auto object-contain" />
           </div>
           <p className="mt-4 text-base text-slate-600">
             CaF와 농업진흥청의 국립농업과학원, 국립원예특작과학원, 그리고 네덜란드의 Van Amerongen 이 만났습니다.

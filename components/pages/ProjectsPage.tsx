@@ -4,11 +4,11 @@ import Card from '../ui/Card';
 
 const ProjectsPage: React.FC = () => {
   const projects = [
-    { title: "현대식 DCA 창고 시스템", imageUrl: "image31.jpg" },
-    { title: "HybridCA 100톤 규모의 블루베리 저장고", imageUrl: "image32.jpg" },
-    { title: "야채 & 배추 DCA창고 시스템", imageUrl: "image33.jpg" },
-    { title: "약 50개 팔레트 규모의 블루베리 Hybrid CA 창고", imageUrl: "image34.jpg" },
-    { title: "개별 PalletCA저장을 이용한 레드베리 HybridCA 장기 저장 시스템", imageUrl: "image35.jpg" }
+    { title: "현대식 DCA 창고 시스템", imageUrl: "/caf-website/image31.jpg" },
+    { title: "HybridCA 100톤 규모의 블루베리 저장고", imageUrl: "/caf-website/image32.jpg" },
+    { title: "야채 & 배추 DCA창고 시스템", imageUrl: "/caf-website/image33.jpg" },
+    { title: "약 50개 팔레트 규모의 블루베리 Hybrid CA 창고", imageUrl: "/caf-website/image34.jpg" },
+    { title: "개별 PalletCA저장을 이용한 레드베리 HybridCA 장기 저장 시스템", imageUrl: "/caf-website/image35.jpg" }
   ];
 
   return (

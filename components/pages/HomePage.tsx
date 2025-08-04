@@ -9,7 +9,7 @@ const HomePage: React.FC = () => {
         <div className="absolute inset-0">
           <img
           className="w-full h-full object-cover"
-          src="image1.jpg" // public 폴더 내의 이미지 파일
+          src="/caf-website/image1.jpg" // public 폴더 내의 이미지 파일
           alt="Fresh apples in storage"
           />
           <div className="absolute inset-0 bg-slate-800 bg-opacity-50 mix-blend-multiply" aria-hidden="true"></div>

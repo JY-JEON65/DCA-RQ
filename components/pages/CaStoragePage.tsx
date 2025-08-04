@@ -48,7 +48,7 @@ const CaStoragePage: React.FC = () => {
         </div>
 
         <div className="mt-12 text-center">
-            <img src="image41.jpg" alt="Fresh vegetables" className="rounded-lg shadow-lg mx-auto" />
+            <img src="/caf-website/image41.jpg" alt="Fresh vegetables" className="rounded-lg shadow-lg mx-auto" />
         </div>
       </div>
     </div>

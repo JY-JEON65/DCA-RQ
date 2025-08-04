@@ -5,7 +5,7 @@ const AboutUsPage: React.FC = () => {
     <div
       className="max-w-7xl mx-auto py-16 px-4 sm:px-6 lg:px-8"
       style={{
-        backgroundImage: 'url(batang1.jpg)', // batang1.jpg만 사용
+        backgroundImage: 'url(/caf-website/batang1.jpg)', // batang1.jpg만 사용
         backgroundSize: 'cover',
         backgroundPosition: 'center',
         // backgroundRepeat: 'no-repeat', // 반복이 필요 없으면 주석 해제하거나 제거

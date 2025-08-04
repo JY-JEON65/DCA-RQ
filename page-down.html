@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>파일 업로드 센터</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-100 min-h-screen py-10 px-4">
+  <div class="max-w-2xl mx-auto bg-white rounded-xl shadow-md p-8">
+    <h1 class="text-2xl font-bold mb-6 text-blue-700 flex items-center">
+      <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+      Supabase 파일 업로드
+    </h1>
+
+    <div class="space-y-4">
+      <input type="text" id="title_input" placeholder="제목" class="w-full border border-gray-300 rounded px-3 py-2" />
+      <textarea id="body_input" placeholder="본문 내용" class="w-full border border-gray-300 rounded px-3 py-2"></textarea>
+      <input type="file" id="file_input" class="w-full" />
+      <button id="create_btn" class="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700 transition">업로드 및 등록</button>
+    </div>
+
+    <hr class="my-6" />
+
+    <div id="history" class="space-y-6">
+      <p class="text-gray-500 text-sm">업로드된 파일들이 여기에 표시됩니다.</p>
+    </div>
+  </div>
+
+  <script>
+    const supabaseUrl = "https://khytzjktxmqdaftjfmsq.supabase.co";
+    const supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtoeXR6amt0eG1xZGFmdGpmbXNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTQxOTc1NTAsImV4cCI6MjA2OTc3MzU1MH0.GXMY5r3cgivmcGBRULqDB5faBUTYR9jf3MHxt4dtfBc";
+    const client = supabase.createClient(supabaseUrl, supabaseKey);
+
+    function sanitizeFileName(filename) {
+      return filename
+        .normalize("NFD")
+        .replace(/[̀-ͯ]/g, "")
+        .replace(/[^a-zA-Z0-9._-]/g, "_");
+    }
+
+    async function refreshHistory() {
+      const { data: record, error } = await client.from("page").select("*").order("id", { ascending: false });
+      if (error) {
+        console.error("데이터 조회 오류:", error.message);
+        return;
+      }
+      const container = document.getElementById("history");
+      container.innerHTML = "";
+      for (const item of record) {
+        const block = document.createElement("div");
+        block.className = "p-4 border rounded bg-gray-50";
+        block.innerHTML = `
+          <h2 class="font-bold text-lg">${item.title}</h2>
+          <p class="text-sm text-gray-600">${item.body}</p>
+          <a href="${item.specfile}" target="_blank" class="text-blue-600 underline mt-2 inline-block">[다운로드]</a>
+        `;
+        container.appendChild(block);
+      }
+    }
+
+    async function recordHandler() {
+      const title = document.getElementById("title_input").value;
+      const body = document.getElementById("body_input").value;
+      const fileInput = document.getElementById("file_input");
+      const file = fileInput.files[0];
+
+      if (!file) {
+        alert("파일을 선택하세요.");
+        return;
+      }
+
+      const safeName = sanitizeFileName(file.name);
+      const filePath = `${Date.now()}_${safeName}`;
+
+      const { error: uploadError } = await client.storage
+        .from("downfiles")
+        .upload(filePath, file, { upsert: true });
+
+      if (uploadError) {
+        console.error("업로드 오류:", uploadError);
+        alert("파일 업로드 실패: " + uploadError.message);
+        return;
+      }
+
+      const fileUrl = `${supabaseUrl}/storage/v1/object/public/downfiles/${filePath}`;
+      const { error } = await client
+        .from("page")
+        .insert([{ title, body, specfile: fileUrl }]);
+
+      if (error) {
+        alert("DB 저장 실패: " + error.message);
+        return;
+      }
+
+      document.getElementById("title_input").value = "";
+      document.getElementById("body_input").value = "";
+      fileInput.value = "";
+
+      refreshHistory();
+    }
+
+    document.getElementById("create_btn").addEventListener("click", recordHandler);
+    refreshHistory();
+  </script>
+</body>
+</html>

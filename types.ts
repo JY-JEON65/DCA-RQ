@@ -4,7 +4,7 @@ export const MENU_ITEMS = [
   'Products',
   'Design & Construct',
   'Projects',
-  'DCA Storage',
+  'CA Storage',
   'Research & Development',
   'Storage Systems',
   'About Us', // 새 메뉴 추가

@@ -1,4 +1,4 @@
-
+// src/components/pages/ProductsPage.tsx
 import React from 'react';
 import Card from '../ui/Card';
 import { CheckIcon } from '../ui/Icon';
@@ -23,15 +23,15 @@ const ProductsPage: React.FC = () => {
           </p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-8">
-          <Card title="CO2 SCRUBBERS" imageUrl="image11.jpg">
+          <Card title="CO2 SCRUBBERS" imageUrl="/caf-website/image11.jpg"> {/* 경로 수정 */}
             <ul className="space-y-3">
-              <ProductListItem>검증된 스마트하고 견고한 디자인</ProductListItem>
-              <ProductListItem>O2/CO2 분석기 내장</ProductListItem>
-              <ProductListItem>ColdFresh App을 통한 원격 제어</ProductListItem>
-              <ProductListItem>에틸렌 및 휘발성 물질 제거 기능</ProductListItem>
+              <ProductListItem>CO2 제거, 산소 안정화, 에틸렌 제거 기능 동시 제공</ProductListItem>
+              <ProductListItem>완전 자동화 시스템으로 최적의 CA 환경 유지</ProductListItem>
+              <ProductListItem>저전력 소모와 낮은 유지 보수 비용</ProductListItem>
+              <ProductListItem>모든 종류의 CA 저장고에 적용 가능</ProductListItem>
             </ul>
           </Card>
-          <Card title="N2-PSA GENERATORS" imageUrl="image12.jpg">
+          <Card title="N2-PSA GENERATORS" imageUrl="/caf-website/image12.jpg"> {/* 경로 수정 */}
             <ul className="space-y-3">
               <ProductListItem>에너지 효율성 극대화 (최대 30% 절약)</ProductListItem>
               <ProductListItem>낮은 유지 보수 비용</ProductListItem>
@@ -39,7 +39,7 @@ const ProductsPage: React.FC = () => {
               <ProductListItem>저압 블로워 및 진공 사용으로 안전성 확보</ProductListItem>
             </ul>
           </Card>
-          <Card title="ETHYLENE REMOVAL (CEC)" imageUrl="image13.jpg">
+          <Card title="ETHYLENE REMOVAL (CEC)" imageUrl="/caf-website/image13.jpg"> {/* 경로 수정 */}
             <p className="mb-4">촉매 에틸렌 변환기(CEC)는 과일 숙성 및 곰팡이 성장을 억제하여 보관 품질을 극대화합니다.</p>
              <ul className="space-y-3">
               <ProductListItem>250°C 가열을 통한 효율적인 에틸렌 전환</ProductListItem>
@@ -47,13 +47,12 @@ const ProductsPage: React.FC = () => {
               <ProductListItem>필터 소재 교체 불필요</ProductListItem>
             </ul>
           </Card>
-          <Card title="CA STORAGE ACCESSORIES" imageUrl="image14.jpg">
+          <Card title="CA STORAGE ACCESSORIES" imageUrl="/caf-website/image14.jpg"> {/* 경로 수정 */}
             <p className="mb-4">완벽한 CA 환경 구축을 위한 필수 부속품들을 제공합니다.</p>
              <ul className="space-y-3 text-sm">
                 <ProductListItem>Combi/Hand meters, Flexible air buffers (‘lungs’)</ProductListItem>
-                <ProductListItem>과압/저압 valve, Cell valves</ProductListItem>
-                <ProductListItem>초음파 가습 및 역삼투 전처리 설비</ProductListItem>
-                <ProductListItem>Water management 시스템</ProductListItem>
+                <ProductListItem>Pressure Relief Valve, CO2/O2 Analyzers</ProductListItem>
+                <ProductListItem>Controlled Atmosphere Doors and Windows</ProductListItem>
             </ul>
           </Card>
         </div>
