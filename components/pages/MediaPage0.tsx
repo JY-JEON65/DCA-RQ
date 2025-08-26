@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { createClient } from '@supabase/supabase-js';
-import { Link } from 'react-router-dom'; // Link 컴포넌트 임포트
+import { Link } from 'react-router-dom';
 
 const supabaseUrl = 'https://khytzjktxmqdaftjfmsq.supabase.co';
 const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtoeXR6amt0eG1xZGFmdGpmbXNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTQxOTc1NTAsImV4cCI6MjA2OTc3MzU1MH0.GXMY5r3cgivmcGBRULqDB5faBUTYR9jf3MHxt4dtfBc';
@@ -15,32 +15,32 @@ interface SupabaseFile {
   uploader: string;
 }
 
-const MediaPage0: React.FC = () => { {/* 컴포넌트 이름 MediaPage0으로 변경 */}
-  const [files, setFiles] = useState<SupabaseFile[]>([]); // Supabase에서 가져온 파일 목록을 저장
+const MediaPage0: React.FC = () => {
+  const [files, setFiles] = useState<SupabaseFile[]>([]);
   const [search, setSearch] = useState('');
   const [uploading, setUploading] = useState(false);
   const [uploadForm, setUploadForm] = useState({ title: '', body: '', file: null as File | null });
   
   const [adminPasswordInput, setAdminPasswordInput] = useState('');
-  const [isAdmin, setIsAdmin] = useState(false); // 관리자 권한 상태
+  const [isAdmin, setIsAdmin] = useState(false);
 
-  const CORRECT_ADMIN_PASSWORD = 'jj@23455'; // 관리자 비밀번호
+  const CORRECT_ADMIN_PASSWORD = 'jj@23455';
 
-  // 컴포넌트가 마운트될 때 Supabase에서 파일 목록을 가져옴
+  // 파일 목록을 가져오는 함수를 useCallback으로 감싸 재사용 가능하게 변경
+  const fetchFiles = useCallback(async () => {
+    const { data, error } = await supabase.from('page').select('*').order('id', { ascending: false });
+    if (error) {
+      console.error('Supabase fetch error:', error.message);
+    } else {
+      setFiles(data || []);
+    }
+  }, []);
+
+  // 컴포넌트가 처음 마운트되거나 isAdmin 상태가 변경될 때 파일 목록을 가져옴
   useEffect(() => {
-    const fetchFiles = async () => {
-      // 'page' 테이블에서 모든 데이터를 최신순으로 가져옴
-      const { data, error } = await supabase.from('page').select('*').order('id', { ascending: false });
-      if (error) {
-        console.error('Supabase fetch error:', error.message);
-      } else {
-        setFiles(data || []); // 가져온 데이터를 files 상태에 저장
-      }
-    };
     fetchFiles();
-  }, []); // 빈 배열은 컴포넌트가 처음 렌더링될 때 한 번만 실행되도록 함
+  }, [fetchFiles]); // fetchFiles 함수를 의존성 배열에 추가
 
-  // 관리자 비밀번호 입력 처리
   const handleAdminPasswordSubmit = () => {
     if (adminPasswordInput === CORRECT_ADMIN_PASSWORD) {
       setIsAdmin(true);
@@ -49,7 +49,7 @@ const MediaPage0: React.FC = () => { {/* 컴포넌트 이름 MediaPage0으로 �
       setIsAdmin(false);
       alert('관리자 비밀번호가 틀렸습니다.');
     }
-    setAdminPasswordInput(''); // 입력 필드 초기화
+    setAdminPasswordInput('');
   };
 
   const getFileIcon = (filePath: string) => {
@@ -77,7 +77,10 @@ const MediaPage0: React.FC = () => { {/* 컴포넌트 이름 MediaPage0으로 �
       alert('관리자 권한이 필요합니다.');
       return;
     }
-    if (!uploadForm.title || !uploadForm.file) return alert('제목과 파일을 입력해주세요.');
+    if (!uploadForm.title || !uploadForm.file) {
+      alert('제목과 파일을 입력해주세요.');
+      return;
+    }
     
     setUploading(true);
     const fileExt = uploadForm.file.name.split('.').pop();
@@ -100,7 +103,9 @@ const MediaPage0: React.FC = () => { {/* 컴포넌트 이름 MediaPage0으로 �
 
     setUploadForm({ title: '', body: '', file: null });
     setUploading(false);
-    window.location.reload();
+    
+    // 페이지 새로고침 대신 파일 목록을 업데이트
+    await fetchFiles(); // 수정된 부분: 전체 페이지 새로고침 대신 파일 목록만 다시 가져옵니다.
   };
 
   const handleDelete = async (file: SupabaseFile) => {
@@ -123,8 +128,7 @@ const MediaPage0: React.FC = () => { {/* 컴포넌트 이름 MediaPage0으로 �
   return (
     <div className="max-w-7xl mx-auto py-16 px-4 sm:px-6 lg:px-8">
       <div className="flex items-center justify-between mb-8">
-        <h1 className="text-4xl font-extrabold text-gray-900">관리자 MEDIA 자료실</h1> {/* 제목 변경 */}
-        {/* 일반 MediaPage로 돌아가는 아이콘 추가 */}
+        <h1 className="text-4xl font-extrabold text-gray-900">관리자 MEDIA 자료실</h1>
         <Link to="/media" title="일반 자료실로 돌아가기">
           <svg className="w-8 h-8 text-gray-600 hover:text-blue-500 cursor-pointer transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 15l-3-3m0 0l3-3m-3 3h8M3 12a9 9 0 1118 0 9 9 0 01-18 0z"></path>
@@ -133,7 +137,7 @@ const MediaPage0: React.FC = () => { {/* 컴포넌트 이름 MediaPage0으로 �
       </div>
 
       {/* 우측 상단 관리자 비밀번호 입력란 */}
-      <div className="flex items-center space-x-2 mb-8 justify-end"> {/* 위치 조정을 위해 justify-end 추가 및 mb-8 추가 */}
+      <div className="flex items-center space-x-2 mb-8 justify-end">
         <input
           type="password"
           placeholder="관리자 비밀번호"

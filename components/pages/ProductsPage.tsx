@@ -16,7 +16,7 @@ const ProductsPage: React.FC = () => {
       <div className="max-w-7xl mx-auto py-16 px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
           <h2 className="text-3xl font-extrabold text-slate-900 sm:text-4xl">
-            최적의 저장을 위한 Hybrid DrCA 제품
+            최적의 저장을 위한 HybridCA HardWare
           </h2>
           <p className="mt-4 text-xl text-slate-500">
             세계적으로 입증된 CaF의 혁신적인 제품 라인업을 만나보세요.

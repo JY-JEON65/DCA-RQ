@@ -81,7 +81,7 @@ const StorageSystemsPage: React.FC = () => {
             품목별 최적 저장 시스템
           </h2>
           <p className="mt-4 text-xl text-slate-500">
-            각 과일과 채소의 특성에 맞는 최적의 Hybrid DCA 저장 조건을 알아보세요.
+            각 과일과 채소의 특성에 맞는 최적의 HybridCA 저장 조건을 알아보세요.
           </p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
