@@ -2,9 +2,21 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { createClient } from '@supabase/supabase-js';
 import { Link } from 'react-router-dom';
 
-const supabaseUrl = 'https://khytzjktxmqdaftjfmsq.supabase.co';
-const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtoeXR6amt0eG1xZGFmdGpmbXNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTQxOTc1NTAsImV4cCI6MjA2OTc3MzU1MH0.GXMY5r3cgivmcGBRULqDB5faBUTYR9jf3MHxt4dtfBc';
+// Vite 환경 변수 설정
+// .env 파일에 정의된 변수를 불러와 사용합니다.
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+const supabaseKey = import.meta.env.VITE_SUPABASE_KEY;
+
+// 환경 변수가 유효한지 확인하는 로직 추가 (선택 사항)
+if (!supabaseUrl || !supabaseKey) {
+  throw new Error('Supabase URL or Key is not defined in the .env file.');
+}
+
+// Supabase 클라이언트 생성
 const supabase = createClient(supabaseUrl, supabaseKey);
+
+// 관리자 비밀번호를 환경 변수에서 가져옵니다. (보안 강화)
+const CORRECT_ADMIN_PASSWORD = import.meta.env.VITE_ADMIN_PASSWORD;
 
 interface SupabaseFile {
   id: number;
@@ -23,8 +35,6 @@ const MediaPage0: React.FC = () => {
   
   const [adminPasswordInput, setAdminPasswordInput] = useState('');
   const [isAdmin, setIsAdmin] = useState(false);
-
-  const CORRECT_ADMIN_PASSWORD = 'jj@23455';
 
   // 파일 목록을 가져오는 함수를 useCallback으로 감싸 재사용 가능하게 변경
   const fetchFiles = useCallback(async () => {

@@ -14,6 +14,17 @@ const HomePage: React.FC = () => {
   ];
   const [currentIndex, setCurrentIndex] = useState(0);
 
+  // 애니메이션 트리거 상태
+  const [animate, setAnimate] = useState(true);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setAnimate(false);
+      setTimeout(() => setAnimate(true), 50); // 클래스 제거 후 다시 추가
+    }, 5000);
+    return () => clearInterval(interval);
+  }, []);
+
   useEffect(() => {
     const interval = setInterval(() => {
       setCurrentIndex((prevIndex) => (prevIndex + 1) % images.length);
@@ -24,7 +35,23 @@ const HomePage: React.FC = () => {
   return (
     <>
       {/* Hero Section */}
-      <section className="relative bg-slate-900">
+      <style>
+{`
+@keyframes fly-in {
+  0% { opacity: 0; transform: translateX(-60px) scale(0.95);}
+  80% { opacity: 1; transform: translateX(8px) scale(1.02);}
+  100% { opacity: 1; transform: translateX(0) scale(1);}
+}
+.fly-in {
+  animation: fly-in 1s cubic-bezier(.7,.2,.3,1) both;
+}
+.fly-in-delay {
+  animation: fly-in 1s cubic-bezier(.7,.2,.3,1) both;
+  animation-delay: 0.5s;
+}
+`}
+</style>
+<section className="relative bg-slate-900">
         <div className="absolute inset-0 overflow-hidden">
           {images.map((img, index) => (
             <img
@@ -40,10 +67,10 @@ const HomePage: React.FC = () => {
           <div className="absolute inset-0 bg-gradient-to-r from-gray-500 via-gray-400 to-gray-500 opacity-60 mix-blend-overlay" />
         </div>
         <div className="relative max-w-7xl mx-auto py-28 px-4 sm:py-36 sm:px-6 lg:px-8 text-white text-center z-10">
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white [text-shadow:_2px_2px_4px_rgba(0,0,0,0.6)]">
+          <h1 className={`${animate ? 'fly-in' : ''} text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white [text-shadow:_2px_2px_4px_rgba(0,0,0,0.6)]`}>
             최고의 품질을 위한 CaF HybridCA Technology
           </h1>
-          <p className="mt-6 max-w-3xl mx-auto text-xl sm:text-2xl text-white font-semibold [text-shadow:_1px_1px_3px_rgba(0,0,0,0.7)]">
+          <p className={`${animate ? 'fly-in-delay' : ''} mt-6 max-w-3xl mx-auto text-xl sm:text-2xl text-white font-semibold [text-shadow:_1px_1px_3px_rgba(0,0,0,0.7)]`}>
             완벽하게 제어된 공기저장을 위한 완전하고 혁신적인 솔루션
           </p>
         </div>
@@ -52,14 +79,15 @@ const HomePage: React.FC = () => {
       {/* Mission Section */}
       <section className="bg-white py-20 px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-4xl mx-auto">
-          <h2 className="text-base font-semibold text-red-600 uppercase tracking-wide">OUR MISSION</h2>
-          <h3 className="mt-2 text-4xl sm:text-5xl font-extrabold text-gray-900">
+          <h2 className="text-lg sm:text-xl font-semibold text-red-600 uppercase tracking-wide">OUR MISSION</h2>
+          <h3 className="mt-2 text-3xl sm:text-4xl font-extrabold text-gray-900">
             신선함을 넘어, <span className="text-red-500">가치를 보관합니다</span>
           </h3>
           <p className="mt-6 text-lg text-gray-600 leading-relaxed">
             CaF는 과일 및 채소 보관을 위한 <span className="font-medium text-gray-800">Unique 솔루션</span>을 제공하며,
             <br className="hidden sm:block" />
-            Dynamic Controlled Atmosphere 분야의 세계 최고 리더로 발돋움하고 있습니다.
+            DCA, ULO, PUCA, MA 기술을 접목한 HybridCA 분야의 세계 최고 리더로 발돋움하고 있습니다.
+
           </p>
         </div>
 

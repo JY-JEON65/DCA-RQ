@@ -1,37 +1,146 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { createClient } from '@supabase/supabase-js';
-import { Link } from 'react-router-dom'; // React Router Link 임포트
+import { Link } from 'react-router-dom';
 
-// Supabase 설정
-const supabaseUrl = 'https://khytzjktxmqdaftjfmsq.supabase.co';
-const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtoeXR6amt0eG1xZGFmdGpmbXNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTQxOTc1NTAsImV4cCI6MjA2OTc3MzU1MH0.GXMY5r3cgivmcGBRULqDB5faBUTYR9jf3MHxt4dtfBc';
+// Vite 환경 변수 설정
+// .env 파일에 정의된 변수를 불러와 사용합니다.
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+const supabaseKey = import.meta.env.VITE_SUPABASE_KEY;
+
+// 환경 변수가 유효한지 확인하는 로직 추가 (선택 사항)
+if (!supabaseUrl || !supabaseKey) {
+  throw new Error('Supabase URL or Key is not defined in the .env file.');
+}
+
+// Supabase 클라이언트 생성
 const supabase = createClient(supabaseUrl, supabaseKey);
+
+// 관리자 비밀번호를 환경 변수에서 가져옵니다. (보안 강화)
+const CORRECT_ADMIN_PASSWORD = import.meta.env.VITE_ADMIN_PASSWORD;
 
 interface SupabaseFile {
   id: number;
-  title: string; // 파일 제목
-  body: string; // 파일 설명
-  specfile: string; // 파일 공개 URL
-  created_at?: string;
-  uploader?: string;
+  title: string;
+  body: string;
+  specfile: string;
+  created_at: string;
+  uploader: string;
 }
 
 const MediaPage: React.FC = () => {
   const [files, setFiles] = useState<SupabaseFile[]>([]);
   const [search, setSearch] = useState('');
+  const [uploading, setUploading] = useState(false);
+  const [uploadForm, setUploadForm] = useState({ title: '', body: '', file: null as File | null });
+  
+  const [adminPasswordInput, setAdminPasswordInput] = useState('');
+  const [isAdmin, setIsAdmin] = useState(false);
 
-  useEffect(() => {
-    const fetchFiles = async () => {
-      // 'page' 테이블에서 모든 파일을 최신순으로 가져옵니다.
-      const { data, error } = await supabase.from('page').select('*').order('id', { ascending: false });
-      if (error) {
-        console.error('Supabase fetch error:', error.message);
-      } else {
-        setFiles(data || []);
-      }
-    };
-    fetchFiles();
+  // 파일 목록을 가져오는 함수를 useCallback으로 감싸 재사용 가능하게 변경
+  const fetchFiles = useCallback(async () => {
+    const { data, error } = await supabase.from('page').select('*').order('id', { ascending: false });
+    if (error) {
+      console.error('Supabase fetch error:', error.message);
+    } else {
+      setFiles(data || []);
+    }
   }, []);
+
+  // 컴포넌트가 마운트될 때 파일 목록을 가져옴
+  useEffect(() => {
+    fetchFiles();
+  }, [fetchFiles]);
+
+  const handlePasswordSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (adminPasswordInput === CORRECT_ADMIN_PASSWORD) {
+      setIsAdmin(true);
+      alert('관리자 권한이 부여되었습니다.');
+    } else {
+      alert('비밀번호가 올바르지 않습니다.');
+    }
+    setAdminPasswordInput(''); // 입력 필드 초기화
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files.length > 0) {
+      setUploadForm({ ...uploadForm, file: e.target.files[0] });
+    }
+  };
+
+  const handleUpload = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!uploadForm.file) return;
+
+    setUploading(true);
+
+    const file = uploadForm.file;
+    const fileName = `${Date.now()}_${file.name}`;
+    const filePath = `public/${fileName}`; // 파일을 저장할 경로
+
+    // Supabase Storage에 파일 업로드
+    const { data: uploadData, error: uploadError } = await supabase.storage
+      .from('media_files') // 'media_files' 버킷
+      .upload(filePath, file);
+
+    if (uploadError) {
+      console.error('파일 업로드 오류:', uploadError);
+      setUploading(false);
+      return;
+    }
+
+    // 업로드된 파일의 공개 URL 가져오기
+    const { data: publicURLData } = supabase.storage
+      .from('media_files')
+      .getPublicUrl(filePath);
+    
+    // DB에 파일 정보 저장
+    const { data: dbData, error: dbError } = await supabase.from('page').insert([
+      {
+        title: uploadForm.title,
+        body: uploadForm.body,
+        specfile: publicURLData.publicUrl,
+      },
+    ]);
+
+    if (dbError) {
+      console.error('DB 저장 오류:', dbError);
+    } else {
+      alert('파일이 성공적으로 업로드되었습니다.');
+      // 업로드 후 상태 초기화 및 파일 목록 새로고침
+      setUploadForm({ title: '', body: '', file: null });
+      fetchFiles();
+    }
+
+    setUploading(false);
+  };
+
+  const handleDelete = async (file: SupabaseFile) => {
+    if (!window.confirm('정말로 이 파일을 삭제하시겠습니까?')) return;
+
+    // Supabase Storage에서 파일 삭제
+    const filePath = file.specfile.split('/media_files/')[1];
+    const { error: storageError } = await supabase.storage
+      .from('media_files')
+      .remove([filePath]);
+
+    if (storageError) {
+      console.error('스토리지 삭제 오류:', storageError);
+      alert('파일 삭제에 실패했습니다.');
+      return;
+    }
+
+    // DB에서 파일 정보 삭제
+    const { error: dbError } = await supabase.from('page').delete().eq('id', file.id);
+
+    if (dbError) {
+      console.error('DB 삭제 오류:', dbError);
+      alert('데이터베이스에서 파일 정보 삭제에 실패했습니다.');
+    } else {
+      alert('파일이 성공적으로 삭제되었습니다.');
+      fetchFiles(); // 삭제 후 목록 새로고침
+    }
+  };
 
   // 검색어에 따라 파일을 필터링합니다.
   const filteredFiles = files.filter(file =>
@@ -40,49 +149,111 @@ const MediaPage: React.FC = () => {
   );
 
   return (
-    <div className="max-w-7xl mx-auto py-16 px-4 sm:px-6 lg:px-8">
-      <div className="flex justify-between items-center mb-12"> {/* 제목과 아이콘 정렬을 위해 div 추가 */}
-        <h1 className="text-4xl font-extrabold text-gray-900 text-center flex-grow">MEDIA 자료실</h1> {/* flex-grow로 가운데 정렬 */}
-        {/* 관리자 페이지로 이동하는 아이콘 */}
-        <Link to="/admin-media" title="관리자 페이지로 이동"> {/* Link 컴포넌트 사용 */}
-          <svg className="w-8 h-8 text-gray-600 hover:text-red-500 cursor-pointer transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-          </svg>
-        </Link>
-      </div>
-
-      {/* 검색 입력 필드 */}
-      <input
-        type="text"
-        placeholder="제목 또는 설명으로 검색..."
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-        className="w-full mb-8 px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-red-500 focus:border-red-500"
-      />
-
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        {filteredFiles.map((file) => (
-          <div key={file.id} className="bg-white rounded-lg shadow-md overflow-hidden">
-            <div className="p-6">
-              <h2 className="text-xl font-semibold text-gray-800 mb-2">{file.title}</h2>
-              <p className="text-gray-600 mb-4">{file.body}</p>
-              {file.created_at && (
-                <p className="text-xs text-gray-400 mb-4">업로드일: {new Date(file.created_at).toLocaleDateString('ko-KR')}</p>
-              )}
-              <a
-                href={file.specfile} // Supabase에서 가져온 파일 URL
-                download={file.title} // 다운로드 시 파일 이름 설정 (선택 사항)
-                className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
+    <div className="min-h-screen bg-gray-100 p-8">
+      <div className="max-w-7xl mx-auto">
+        {/* 관리자 권한 확인 섹션 */}
+        {!isAdmin && (
+          <div className="bg-white p-6 rounded-lg shadow-md mb-8">
+            <h2 className="text-2xl font-bold text-gray-800 mb-4">관리자 로그인</h2>
+            <form onSubmit={handlePasswordSubmit} className="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4">
+              <input
+                type="password"
+                value={adminPasswordInput}
+                onChange={(e) => setAdminPasswordInput(e.target.value)}
+                placeholder="관리자 비밀번호를 입력하세요."
+                className="flex-grow p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+              <button
+                type="submit"
+                className="w-full sm:w-auto px-6 py-3 text-white bg-indigo-600 rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
               >
-                <svg className="-ml-1 mr-2 h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                  <path fillRule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clipRule="evenodd" />
-                </svg>
-                다운로드
-              </a>
-            </div>
+                확인
+              </button>
+            </form>
           </div>
-        ))}
+        )}
+
+        {/* 파일 업로드 폼 (관리자만 보임) */}
+        {isAdmin && (
+          <div className="bg-white p-6 rounded-lg shadow-md mb-8">
+            <h2 className="text-2xl font-bold text-gray-800 mb-4">파일 업로드</h2>
+            <form onSubmit={handleUpload} className="space-y-4">
+              <input
+                type="text"
+                placeholder="제목"
+                value={uploadForm.title}
+                onChange={(e) => setUploadForm({ ...uploadForm, title: e.target.value })}
+                required
+                className="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+              <textarea
+                placeholder="설명"
+                value={uploadForm.body}
+                onChange={(e) => setUploadForm({ ...uploadForm, body: e.target.value })}
+                required
+                className="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                rows={4}
+              ></textarea>
+              <input
+                type="file"
+                onChange={handleFileChange}
+                required
+                className="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+              <button
+                type="submit"
+                disabled={uploading}
+                className="w-full px-6 py-3 text-white bg-green-600 rounded-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 disabled:opacity-50"
+              >
+                {uploading ? '업로드 중...' : '업로드'}
+              </button>
+            </form>
+          </div>
+        )}
+
+        {/* 검색창 */}
+        <div className="mb-8">
+          <input
+            type="text"
+            placeholder="파일 검색..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="w-full p-4 text-lg border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+        </div>
+
+        {/* 파일 목록 */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+          {filteredFiles.map((file) => (
+            <div key={file.id} className="bg-white rounded-lg shadow-md overflow-hidden">
+              <div className="p-6">
+                <h2 className="text-xl font-semibold text-gray-800 mb-2">{file.title}</h2>
+                <p className="text-gray-600 mb-4">{file.body}</p>
+                {file.created_at && (
+                  <p className="text-xs text-gray-400 mb-4">업로드일: {new Date(file.created_at).toLocaleDateString('ko-KR')}</p>
+                )}
+                <a
+                  href={file.specfile}
+                  download={file.title}
+                  className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
+                >
+                  <svg className="-ml-1 mr-2 h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path fillRule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.707-8.707a1 1 0 011.414 0L10 10.586l1.879-1.879a1 1 0 111.414 1.414l-2.5 2.5a1 1 0 01-1.414 0l-2.5-2.5a1 1 0 010-1.414z" clipRule="evenodd" />
+                  </svg>
+                  다운로드
+                </a>
+                {isAdmin && (
+                  <button
+                    onClick={() => handleDelete(file)}
+                    className="ml-2 inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
+                  >
+                    삭제
+                  </button>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );
