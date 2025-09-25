@@ -25,6 +25,8 @@ interface SupabaseFile {
   specfile: string;
   created_at: string;
   uploader: string;
+  // ✨ 추가: 원래 파일명을 저장할 필드
+  original_file_name: string; 
 }
 
 const MediaPage: React.FC = () => {
@@ -38,6 +40,7 @@ const MediaPage: React.FC = () => {
 
   // 파일 목록을 가져오는 함수를 useCallback으로 감싸 재사용 가능하게 변경
   const fetchFiles = useCallback(async () => {
+    // DB의 'page' 테이블에서 'original_file_name' 필드를 포함하여 모든 필드를 가져옴
     const { data, error } = await supabase.from('page').select('*').order('id', { ascending: false });
     if (error) {
       console.error('Supabase fetch error:', error.message);
@@ -75,8 +78,13 @@ const MediaPage: React.FC = () => {
     setUploading(true);
 
     const file = uploadForm.file;
-    const fileName = `${Date.now()}_${file.name}`;
-    const filePath = `public/${fileName}`; // 파일을 저장할 경로
+    
+    // ✨ 변경: 원래 파일명을 추출하여 변수에 저장
+    const originalFileName = file.name;
+    
+    // 타임스탬프를 붙여 고유한 파일명 생성 (Supabase Storage에 저장될 이름)
+    const fileNameForStorage = `${Date.now()}_${originalFileName}`;
+    const filePath = `public/${fileNameForStorage}`; // 파일을 저장할 경로
 
     // Supabase Storage에 파일 업로드
     const { data: uploadData, error: uploadError } = await supabase.storage
@@ -100,6 +108,8 @@ const MediaPage: React.FC = () => {
         title: uploadForm.title,
         body: uploadForm.body,
         specfile: publicURLData.publicUrl,
+        // ✨ 추가: DB에 원래 파일명을 저장
+        original_file_name: originalFileName, 
       },
     ]);
 
@@ -119,10 +129,20 @@ const MediaPage: React.FC = () => {
     if (!window.confirm('정말로 이 파일을 삭제하시겠습니까?')) return;
 
     // Supabase Storage에서 파일 삭제
-    const filePath = file.specfile.split('/downfiles/')[1];
+    // 파일 URL에서 타임스탬프가 붙은 스토리지 파일 이름을 추출해야 합니다.
+    const urlParts = file.specfile.split('/downfiles/');
+    const filePath = urlParts.length > 1 ? urlParts[1] : null;
+
+    if (!filePath) {
+      console.error('스토리지 파일 경로 추출 오류:', file.specfile);
+      alert('파일 삭제에 실패했습니다: 스토리지 경로를 찾을 수 없습니다.');
+      return;
+    }
+    
     const { error: storageError } = await supabase.storage
       .from('downfiles')
-      .remove([filePath]);
+      // 스토리지에 저장된 실제 경로(타임스탬프 포함)를 사용하여 삭제
+      .remove([filePath]); 
 
     if (storageError) {
       console.error('스토리지 삭제 오류:', storageError);
@@ -234,7 +254,8 @@ const MediaPage: React.FC = () => {
                 )}
                 <a
                   href={file.specfile}
-                  download={file.title}
+                  // ✨ 변경: DB에 저장된 'original_file_name'을 다운로드 파일명으로 사용합니다.
+                  download={file.original_file_name} 
                   className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
                 >
                   <svg className="-ml-1 mr-2 h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">

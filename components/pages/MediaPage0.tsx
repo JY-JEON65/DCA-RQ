@@ -25,6 +25,8 @@ interface SupabaseFile {
   specfile: string;
   created_at: string;
   uploader: string;
+  // ✨ 추가: 원래 파일명을 저장할 필드
+  original_file_name: string; 
 }
 
 const MediaPage0: React.FC = () => {
@@ -38,6 +40,7 @@ const MediaPage0: React.FC = () => {
 
   // 파일 목록을 가져오는 함수를 useCallback으로 감싸 재사용 가능하게 변경
   const fetchFiles = useCallback(async () => {
+    // DB의 'page' 테이블에서 'original_file_name' 필드를 포함하여 모든 필드를 가져옴
     const { data, error } = await supabase.from('page').select('*').order('id', { ascending: false });
     if (error) {
       console.error('Supabase fetch error:', error.message);
@@ -93,29 +96,45 @@ const MediaPage0: React.FC = () => {
     }
     
     setUploading(true);
-    const fileExt = uploadForm.file.name.split('.').pop();
-    const fileName = `${Date.now()}.${fileExt}`;
+    
+    const file = uploadForm.file;
+    // ✨ 변경: 원래 파일명 추출
+    const originalFileName = file.name;
+    
+    // ✨ 변경: Supabase Storage에 저장될 고유한 파일명 생성 (타임스탬프와 원본 파일명 사용)
+    const fileNameForStorage = `${Date.now()}_${originalFileName}`;
+    const filePath = fileNameForStorage; 
 
-    const { data, error } = await supabase.storage.from('downfiles').upload(fileName, uploadForm.file);
-    if (error) {
-      alert('업로드 실패: ' + error.message);
+    // Supabase Storage에 파일 업로드
+    const { data: uploadData, error: uploadError } = await supabase.storage
+      .from('downfiles')
+      .upload(filePath, file);
+
+    if (uploadError) {
+      alert('업로드 실패: ' + uploadError.message);
       setUploading(false);
       return;
     }
 
-    const publicUrl = supabase.storage.from('downfiles').getPublicUrl(fileName).data.publicUrl;
+    // 업로드된 파일의 공개 URL 가져오기
+    const publicUrl = supabase.storage
+      .from('downfiles')
+      .getPublicUrl(filePath).data.publicUrl;
 
+    // DB에 파일 정보 저장 시 original_file_name 필드 추가
     await supabase.from('page').insert({
       title: uploadForm.title,
       body: uploadForm.body,
       specfile: publicUrl,
+      // ✨ 추가: DB에 원래 파일명을 저장
+      original_file_name: originalFileName, 
     });
 
     setUploadForm({ title: '', body: '', file: null });
     setUploading(false);
     
-    // 페이지 새로고침 대신 파일 목록을 업데이트
-    await fetchFiles(); // 수정된 부분: 전체 페이지 새로고침 대신 파일 목록만 다시 가져옵니다.
+    // 파일 목록을 업데이트
+    await fetchFiles();
   };
 
   const handleDelete = async (file: SupabaseFile) => {
@@ -124,8 +143,29 @@ const MediaPage0: React.FC = () => {
       return;
     }
     if (!window.confirm(`'${file.title}' 파일을 삭제하시겠습니까?`)) return;
-    const filePath = file.specfile.split('/').pop();
-    await supabase.storage.from('downfiles').remove([filePath || '']);
+    
+    // specfile URL에서 스토리지에 저장된 파일명을 추출합니다.
+    const urlParts = file.specfile.split('/downfiles/');
+    const filePath = urlParts.length > 1 ? urlParts[1] : null;
+
+    if (!filePath) {
+        console.error('스토리지 파일 경로 추출 오류:', file.specfile);
+        alert('파일 삭제에 실패했습니다: 스토리지 경로를 찾을 수 없습니다.');
+        return;
+    }
+
+    // Supabase Storage에서 파일 삭제
+    const { error: storageError } = await supabase.storage
+      .from('downfiles')
+      .remove([filePath]);
+      
+    if (storageError) {
+      console.error('스토리지 삭제 오류:', storageError);
+      alert('파일 삭제에 실패했습니다.');
+      return;
+    }
+
+    // DB에서 파일 정보 삭제
     await supabase.from('page').delete().eq('id', file.id);
     setFiles(prev => prev.filter(f => f.id !== file.id));
   };
@@ -227,6 +267,8 @@ const MediaPage0: React.FC = () => {
                   href={file.specfile}
                   target="_blank"
                   rel="noopener noreferrer"
+                  // ✨ 변경: DB에 저장된 'original_file_name'을 다운로드 파일명으로 사용합니다.
+                  download={file.original_file_name} 
                   className="inline-flex items-center px-5 py-2.5 text-base font-medium rounded-lg shadow-md text-white bg-indigo-600 hover:bg-indigo-700 transform hover:-translate-y-0.5 transition duration-200 ease-in-out"
                 >
                   <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
