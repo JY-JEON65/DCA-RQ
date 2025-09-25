@@ -80,7 +80,7 @@ const MediaPage: React.FC = () => {
 
     // Supabase Storage에 파일 업로드
     const { data: uploadData, error: uploadError } = await supabase.storage
-      .from('media_files') // 'media_files' 버킷
+      .from('downfiles') // 'downfiles' 버킷
       .upload(filePath, file);
 
     if (uploadError) {
@@ -91,7 +91,7 @@ const MediaPage: React.FC = () => {
 
     // 업로드된 파일의 공개 URL 가져오기
     const { data: publicURLData } = supabase.storage
-      .from('media_files')
+      .from('downfiles')
       .getPublicUrl(filePath);
     
     // DB에 파일 정보 저장
@@ -119,9 +119,9 @@ const MediaPage: React.FC = () => {
     if (!window.confirm('정말로 이 파일을 삭제하시겠습니까?')) return;
 
     // Supabase Storage에서 파일 삭제
-    const filePath = file.specfile.split('/media_files/')[1];
+    const filePath = file.specfile.split('/downfiles/')[1];
     const { error: storageError } = await supabase.storage
-      .from('media_files')
+      .from('downfiles')
       .remove([filePath]);
 
     if (storageError) {
