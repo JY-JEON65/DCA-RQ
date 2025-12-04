@@ -5,7 +5,7 @@ import path from 'path'
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [react()],
-  base: '/caf-website/',
+  base: '/DCA-RQ/',
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
